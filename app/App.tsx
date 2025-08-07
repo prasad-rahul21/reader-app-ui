@@ -3,6 +3,9 @@ import { View, StyleSheet, Dimensions } from "react-native";
 import SwipableCard from "./components/SwipableCard";
 import ButtonGroup from "./components/ButtonGroup";
 import TopComponent from "./components/TopComponent";
+import { useRouter } from "expo-router";
+import { articles as articleData, Article } from './data';
+import { addSavedArticle } from './state';
 
 const { width, height } = Dimensions.get('window');
 const cardWidth = (6.2 / 6.6) * width;
@@ -11,23 +14,24 @@ const topComponentHeight = (height - cardHeight) / 4;
 const buttonContainerHeight = (height - cardHeight) / 3;
 
 const App = () => {
-    const [articles, setArticles] = useState([
-        { title: 'Article 1', summary: 'Summary of Article 1' },
-        { title: 'Article 2', summary: 'Summary of Article 2' },
-        { title: 'Article 3', summary: 'Summary of Article 3' },
-        { title: 'Article 4', summary: 'Summary of Article 4' },
-        { title: 'Article 5', summary: 'Summary of Article 5' },
-    ]);
-
+    const router = useRouter();
+    const [articles, setArticles] = useState(articleData);
     const [currentIndex, setCurrentIndex] = useState(0);
 
-    const swiped = (direction, articleTitle) => {
-        console.log('Swiped: ' + articleTitle + ' in direction: ' + direction);
+    const swiped = (direction: string, article: Article) => {
+        console.log('Swiped: ' + article.title + ' in direction: ' + direction);
+        if (direction === 'right') {
+            addSavedArticle(article);
+        }
         setCurrentIndex((prevIndex) => prevIndex + 1);
     };
 
-    const outOfFrame = (articleTitle) => {
+    const outOfFrame = (articleTitle: string) => {
         console.log(articleTitle + ' left the screen!');
+    };
+
+    const handleCardPress = (articleId) => {
+        router.push(`/article/${articleId}`);
     };
 
     return (
@@ -35,10 +39,11 @@ const App = () => {
             <TopComponent cardWidth={cardWidth} topComponentHeight={topComponentHeight} />
             {currentIndex < articles.length && (
                 <SwipableCard
-                    key={articles[currentIndex].title}
+                    key={articles[currentIndex].id}
                     article={articles[currentIndex]}
-                    onSwipe={(dir) => swiped(dir, articles[currentIndex].title)}
+                    onSwipe={(dir) => swiped(dir, articles[currentIndex])}
                     onCardLeftScreen={() => outOfFrame(articles[currentIndex].title)}
+                    onPress={() => handleCardPress(articles[currentIndex].id)}
                     cardWidth={cardWidth}
                     cardHeight={cardHeight}
                 />

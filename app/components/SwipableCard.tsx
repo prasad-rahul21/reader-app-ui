@@ -1,26 +1,29 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import TinderCard from "react-tinder-card";
 
-const SwipableCard = ({ article, onSwipe, onCardLeftScreen, cardWidth, cardHeight }) => {
+const SwipableCard = ({ article, onSwipe, onCardLeftScreen, onPress, cardWidth, cardHeight }) => {
     return (
         <TinderCard
             onSwipe={onSwipe}
             onCardLeftScreen={onCardLeftScreen}
             preventSwipe={['up', 'down']}
         >
-            <View style={[styles.card, { width: cardWidth, height: cardHeight }]}>
-                <View style={styles.titleContainer}>
-                    <Text style={styles.title}>
-                        {article.title}
-                    </Text>
+            <TouchableOpacity onPress={onPress} activeOpacity={0.9}>
+                <View style={[styles.card, { width: cardWidth, height: cardHeight }]}>
+                    {article.image && (
+                        <Image source={{ uri: article.image }} style={styles.image} />
+                    )}
+                    <View style={styles.textContainer}>
+                        <Text style={styles.title}>
+                            {article.title}
+                        </Text>
+                        <Text style={styles.description} numberOfLines={2}>
+                            {article.summary}
+                        </Text>
+                    </View>
                 </View>
-                <View style={styles.descriptionContainer}>
-                    <Text style={styles.description}>
-                        {article.summary}
-                    </Text>
-                </View>
-            </View>
+            </TouchableOpacity>
         </TinderCard>
     );
 };
@@ -29,34 +32,32 @@ const styles = StyleSheet.create({
     card: {
         backgroundColor: "#fff",
         borderRadius: 10,
-        borderWidth: 2,
+        borderWidth: 1,
+        borderColor: '#ddd',
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.8,
-        shadowRadius: 2,
-        elevation: 1,
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 3,
         margin: 10,
+        overflow: 'hidden', // Ensures the image respects the border radius
     },
-    titleContainer: {
-        height: "30%",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#f8f8f8",
-        borderTopLeftRadius: 10,
-        borderTopRightRadius: 10,
+    image: {
+        width: '100%',
+        height: '60%',
+    },
+    textContainer: {
+        padding: 15,
+        height: '40%',
     },
     title: {
         fontSize: 20,
         fontWeight: "bold",
-    },
-    descriptionContainer: {
-        height: "60%",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: 10,
+        marginBottom: 5,
     },
     description: {
         fontSize: 16,
+        color: '#555',
     },
 });
 
